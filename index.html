@@ -48,75 +48,23 @@
     font-size: clamp(14px, 3.4vw, 20px);
     letter-spacing: .5px;
   }
-  .letter-button {
-    position: fixed;
-    z-index: 5;
-    left: 50%;
-    bottom: max(2vh, 12px);
-    transform: translateX(-50%);
-    border: 1px solid rgba(255,190,215,.7);
-    border-radius: 999px;
-    padding: 11px 19px;
-    color: #fff;
-    background: rgba(111, 10, 49, .88);
-    box-shadow: 0 0 18px rgba(255,55,125,.45);
-    font: 600 15px Arial, sans-serif;
-    cursor: pointer;
-  }
-  .letter-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    padding: 22px;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0,0,0,.78);
-    backdrop-filter: blur(5px);
-  }
-  .letter-overlay.open { display: flex; }
-  .letter-card {
-    width: min(100%, 440px);
-    max-height: 82vh;
-    overflow: auto;
-    box-sizing: border-box;
-    padding: 25px 22px;
-    border: 1px solid #e879a4;
-    border-radius: 22px;
-    color: #5b1732;
-    background: linear-gradient(145deg, #fff0f5, #ffe0eb);
-    box-shadow: 0 0 35px rgba(255,55,125,.35);
-    font: 16px/1.65 Georgia, serif;
-    white-space: pre-line;
-  }
-  .letter-card h2 {
-    margin: 0 0 12px;
-    text-align: center;
-    color: #a51c55;
-  }
-  .close-letter {
-    display: block;
-    margin: 18px auto 0;
-    border: 0;
-    border-radius: 20px;
-    padding: 9px 20px;
-    color: white;
-    background: #a51c55;
-    font-size: 15px;
-  }
-  .music-button {
-    position: fixed;
-    z-index: 6;
-    top: max(16px, env(safe-area-inset-top));
-    right: 14px;
-    border: 1px solid rgba(255,190,215,.65);
-    border-radius: 22px;
-    padding: 9px 13px;
-    color: white;
-    background: rgba(111,10,49,.82);
-    font-size: 13px;
-  }
+
+  .action-bar{position:fixed;top:16px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:0 12px}
+  .pill{border:1px solid rgba(255,180,215,.65);border-radius:999px;padding:10px 15px;background:rgba(35,5,23,.72);color:#ffe7f2;font:600 13px Arial,sans-serif;letter-spacing:.3px;box-shadow:0 0 14px #ff3d8c66;backdrop-filter:blur(8px)}
+  .pill:active{transform:scale(.96)}
+  .modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(9px)}
+  .modal.open{display:flex}
+  .card{position:relative;width:min(620px,100%);max-height:85vh;overflow:auto;border:1px solid #ff8abd;border-radius:22px;padding:25px 20px;background:linear-gradient(145deg,#210817,#09040d 65%);color:#ffeaf3;box-shadow:0 0 22px #ff3c91,0 0 65px #b51b6a66;font:16px/1.7 Georgia,serif}
+  .card h2{text-align:center;color:#fff;text-shadow:0 0 8px #ff5ca9,0 0 20px #ff2c8a;margin:0 0 15px}
+  .close{position:sticky;float:right;top:0;border:0;border-radius:50%;width:34px;height:34px;background:#54203b;color:white;font-size:20px}
+  .highlight{display:block;text-align:center;margin:16px 0;padding:12px 8px;border-radius:14px;color:white;font-weight:bold;font-size:clamp(18px,4vw,25px);text-shadow:0 0 8px #fff,0 0 18px #ff42a0,0 0 35px #ff1687;box-shadow:inset 0 0 18px #ff4c9a55,0 0 18px #ff329766}
+  .video-card{width:min(850px,100%);padding:16px}
+  .video-card video{width:100%;max-height:68vh;background:#000;border-radius:14px}
+  .video-title{text-align:center;font:700 20px Arial;color:#ffe8f3;text-shadow:0 0 12px #ff4c9c;margin:8px 0 14px}
+  .tap-name{position:fixed;z-index:12;pointer-events:none;font:700 17px Arial,sans-serif;color:#fff;text-shadow:0 0 5px white,0 0 12px #ff3b9a,0 0 25px #ff1687;animation:floatName 1.65s ease-out forwards}
+  @keyframes floatName{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}15%{opacity:1;transform:translate(-50%,-65%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-145px) scale(.85)}}
+  @media(max-width:420px){.pill{font-size:12px;padding:9px 12px}.card{padding:20px 15px;font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -124,30 +72,6 @@
 <div class="greeting" aria-label="Happy New Year 2027 greeting for Abida">
   <span class="year">HAPPY NEW YEAR 2027 ✨</span>
   <span class="wish">Abida, may your year bloom with love, joy &amp; beautiful moments. ❤️</span>
-</div>
-
-<audio id="bgMusic" src="song.mp3" autoplay loop preload="auto"></audio>
-<button class="music-button" id="musicButton" type="button">♫ Play Music</button>
-
-<button class="letter-button" id="openLetter" type="button">💌 Open your surprise message</button>
-<div class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
-  <div class="letter-card">
-    <h2 id="letterTitle">Dear Cutie Abida, ❤️</h2>
-    Jano, tomake gift dewar pichone kono special reason nei. Shudhu icche holo tomake ektu special feel koranor.
-
-    “Onek thanda lage, tomar theke ektu gorom nite chai... 🫣🔥 Shudhu komboler ushnota na, tomar kacher ushnota chai!” (Ektu lojja pacchi 🙈❤️)
-
-    Tomar rag, obhiman, dushtumi shobkichui amar priyo. Shudhu evabei amar pashe theko.
-
-    Gift-ta choto, kintu feelings-gulo onek boro! ❤️‍🔥
-
-    Only yours,
-
-    Forever yours,
-
-    Jack 🖤
-    <button class="close-letter" id="closeLetter" type="button">Close ❤️</button>
-  </div>
 </div>
 <script>
 (function () {
@@ -430,9 +354,12 @@
       const twinkle = 0.82 + 0.18 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
       ctx.globalAlpha = p.alphaBase * twinkle;
       ctx.fillStyle = p.color;
+      ctx.shadowColor = '#ff4fa3';
+      ctx.shadowBlur = 13;
       ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
     }
     ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
 
     if (progress >= 1) {
       let nextIdx = stepIndex + 1;
@@ -442,38 +369,6 @@
 
     requestAnimationFrame(animate);
   }
-
-  // Browsers may block autoplay with sound until the visitor taps once.
-  const bgMusic = document.getElementById('bgMusic');
-  const musicButton = document.getElementById('musicButton');
-  async function tryPlayMusic() {
-    try {
-      await bgMusic.play();
-      musicButton.textContent = '♫ Music On';
-    } catch (err) {
-      musicButton.textContent = '♫ Tap to Play';
-    }
-  }
-  musicButton.addEventListener('click', async () => {
-    if (bgMusic.paused) {
-      await tryPlayMusic();
-    } else {
-      bgMusic.pause();
-      musicButton.textContent = '♫ Play Music';
-    }
-  });
-  window.addEventListener('load', tryPlayMusic);
-
-  const letterOverlay = document.getElementById('letterOverlay');
-  document.getElementById('openLetter').addEventListener('click', () => {
-    letterOverlay.classList.add('open');
-  });
-  document.getElementById('closeLetter').addEventListener('click', () => {
-    letterOverlay.classList.remove('open');
-  });
-  letterOverlay.addEventListener('click', (event) => {
-    if (event.target === letterOverlay) letterOverlay.classList.remove('open');
-  });
 
   let started = false;
   function start() {
@@ -516,5 +411,77 @@
   }
 })();
 </script>
+
+<div class="action-bar">
+  <button class="pill" id="musicBtn">♫ Tap to Play</button>
+  <button class="pill" id="letterBtn">💌 Open Love Letter</button>
+  <button class="pill" id="videoBtn">🎬 Our Special Moments</button>
+</div>
+<audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+<div class="modal" id="letterModal" aria-hidden="true">
+  <div class="card">
+    <button class="close" data-close="letterModal" aria-label="Close">×</button>
+    <h2>For My Cutie Abida ❤️</h2>
+    <p><strong>Dear Cutie Adiba, ❤️🥹</strong></p>
+    <p><strong>Happy New Year, My Cutie! 🎆🤍</strong></p>
+    <p>2026 shalee er khub last part E Aisha JE tomk pabo Bhabi E nai.😌 Full year jmn E gese AMR 2026 er last part tah sheraa chilo ....🤭 Jeta AMR life er priceless part.🤍😌</p>
+    <span class="highlight">Thank you for entering my life, ABIDA.....🤍</span>
+    <p>"Onek thanda lage, tomar theke ektu gorom nite chai... 🫣🔥 Shudhu komboler ushnota na, tomar kacher ushnota chai!"</p>
+    <p>নতুন বছরের প্রথম ইচ্ছেটাও তুমি, আর বছরের শেষ ইচ্ছেটাও যেন তুমি-ই থাকো।</p>
+    <p>নতুন বছরে তোমার মুখের হাসি যেন কখনো ম্লান না হয়। তোমার প্রতিটা স্বপ্ন পূরণ হোক, প্রতিটা দিন সুন্দর কাটুক। আর মন খারাপের দিনগুলোতে আমি যেন তোমার হাসির কারণ হতে পারি।</p>
+    <p>Tomar rag, obhiman, dushtumi shobkichui amar priyo. তোমার সাথে ছোট ছোট ঝগড়া, মিষ্টি অভিমান আর হাজারটা দুষ্টুমি নিয়েই কাটাতে চাই আমার প্রতিটা নতুন বছর। 🫶</p>
+    <p>জানো, নতুন বছরে আমার খুব বেশি কিছু চাওয়ার নেই। শুধু চাই, তুমি এভাবেই আমার পাশে থেকো। বছর বদলাবে, ক্যালেন্ডার বদলাবে, কিন্তু তোমার প্রতি আমার এই ভালোবাসাটা যেন কখনো না বদলায়। ❤️</p>
+    <p>May this New Year bring us more love, more memories, more smiles and endless togetherness! 🥂💗</p>
+    <p>Only yours,<br>Forever yours,<br><strong>Jack 🖤</strong></p>
+  </div>
+</div>
+
+<div class="modal" id="videoModal" aria-hidden="true">
+  <div class="card video-card">
+    <button class="close" data-close="videoModal" aria-label="Close">×</button>
+    <div class="video-title">Our Special Moments ❤️</div>
+    <video id="ourVideo" controls playsinline preload="metadata">
+      <source src="our-moments.mp4" type="video/mp4">
+      Your browser does not support video playback.
+    </video>
+  </div>
+</div>
+
+<script>
+(function(){
+  const music=document.getElementById('bgMusic');
+  const musicBtn=document.getElementById('musicBtn');
+  musicBtn.addEventListener('click',async()=>{
+    if(music.paused){try{await music.play();musicBtn.textContent='♫ Music On';}catch(e){musicBtn.textContent='♫ Tap to Play';}}
+    else{music.pause();musicBtn.textContent='♫ Tap to Play';}
+  });
+  music.addEventListener('play',()=>musicBtn.textContent='♫ Music On');
+  music.addEventListener('pause',()=>musicBtn.textContent='♫ Tap to Play');
+
+  const letterModal=document.getElementById('letterModal');
+  const videoModal=document.getElementById('videoModal');
+  const ourVideo=document.getElementById('ourVideo');
+  document.getElementById('letterBtn').onclick=()=>letterModal.classList.add('open');
+  document.getElementById('videoBtn').onclick=()=>{videoModal.classList.add('open');};
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{
+    const m=document.getElementById(b.dataset.close);m.classList.remove('open');
+    if(m===videoModal){ourVideo.pause();ourVideo.currentTime=0;}
+  }));
+  [letterModal,videoModal].forEach(m=>m.addEventListener('click',e=>{
+    if(e.target===m){m.classList.remove('open');if(m===videoModal){ourVideo.pause();ourVideo.currentTime=0;}}
+  }));
+
+  // Every free tap/click on the page creates a floating glowing ABIDA name.
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button,.modal,video')) return;
+    const el=document.createElement('span');
+    el.className='tap-name';el.textContent='ABIDA ❤️';
+    el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1700);
+  });
+})();
+</script>
+
 </body>
 </html>
