@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Abida — Happy New Year 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+  }
+  .greeting {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(7vh, 28px);
+    z-index: 2;
+    padding: 0 16px;
+    text-align: center;
+    color: #ffd5e5;
+    font-family: Georgia, serif;
+    text-shadow: 0 0 10px #ff397f, 0 0 24px #b51655;
+    pointer-events: none;
+  }
+  .greeting .year {
+    display: block;
+    font: 700 clamp(25px, 6vw, 42px) 'Archivo Black', Arial, sans-serif;
+    letter-spacing: 2px;
+    color: #fff0f6;
+  }
+  .greeting .wish {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(14px, 3.4vw, 20px);
+    letter-spacing: .5px;
+  }
+
+  .action-bar{position:fixed;top:16px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:0 12px}
+  .pill{border:1px solid rgba(255,180,215,.65);border-radius:999px;padding:10px 15px;background:rgba(35,5,23,.72);color:#ffe7f2;font:600 13px Arial,sans-serif;letter-spacing:.3px;box-shadow:0 0 14px #ff3d8c66;backdrop-filter:blur(8px)}
+  .pill:active{transform:scale(.96)}
+  .modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(9px)}
+  .modal.open{display:flex}
+  .card{position:relative;width:min(620px,100%);max-height:85vh;overflow:auto;border:1px solid #ff8abd;border-radius:22px;padding:25px 20px;background:linear-gradient(145deg,#210817,#09040d 65%);color:#ffeaf3;box-shadow:0 0 22px #ff3c91,0 0 65px #b51b6a66;font:16px/1.7 Georgia,serif}
+  .card h2{text-align:center;color:#fff;text-shadow:0 0 8px #ff5ca9,0 0 20px #ff2c8a;margin:0 0 15px}
+  .close{position:sticky;float:right;top:0;border:0;border-radius:50%;width:34px;height:34px;background:#54203b;color:white;font-size:20px}
+  .highlight{display:block;text-align:center;margin:16px 0;padding:12px 8px;border-radius:14px;color:white;font-weight:bold;font-size:clamp(18px,4vw,25px);text-shadow:0 0 8px #fff,0 0 18px #ff42a0,0 0 35px #ff1687;box-shadow:inset 0 0 18px #ff4c9a55,0 0 18px #ff329766}
+  .video-card{width:min(850px,100%);padding:16px}
+  .video-card video{width:100%;max-height:68vh;background:#000;border-radius:14px}
+  .video-title{text-align:center;font:700 20px Arial;color:#ffe8f3;text-shadow:0 0 12px #ff4c9c;margin:8px 0 14px}
+  .tap-name{position:fixed;z-index:12;pointer-events:none;font:700 17px Arial,sans-serif;color:#fff;text-shadow:0 0 5px white,0 0 12px #ff3b9a,0 0 25px #ff1687;animation:floatName 1.65s ease-out forwards}
+  @keyframes floatName{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}15%{opacity:1;transform:translate(-50%,-65%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-145px) scale(.85)}}
+  @media(max-width:420px){.pill{font-size:12px;padding:9px 12px}.card{padding:20px 15px;font-size:15px}}
+
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="greeting" aria-label="Happy New Year 2027 greeting for Abida">
+  <span class="year">HAPPY NEW YEAR 2027 ✨</span>
+  <span class="wish">Abida, may your year bloom with love, joy &amp; beautiful moments. ❤️</span>
+</div>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W, H, DPR;
+
+  function resizeCanvas() {
+    // Keep the canvas light on mid-range phones.
+    DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // ---- Dusty pink/magenta grain palette (no white, no neon-bright tones) ----
+  const PALETTE = [
+    [110, 14, 46],
+    [140, 18, 56],
+    [168, 28, 74],
+    [190, 40, 92],
+    [212, 55, 112],
+    [230, 78, 132],
+    [242, 105, 152],
+    [250, 140, 172]
+  ];
+  // weighted toward darker/mid tones so bright flecks stay occasional (grainy, not glowing)
+  const WEIGHTS = [14, 18, 18, 16, 13, 10, 7, 4];
+  const WSUM = WEIGHTS.reduce((a, b) => a + b, 0);
+  function pickColor() {
+    let r = Math.random() * WSUM;
+    let idx = 0;
+    for (let i = 0; i < WEIGHTS.length; i++) {
+      if (r < WEIGHTS[i]) { idx = i; break; }
+      r -= WEIGHTS[i];
+    }
+    const c = PALETTE[idx];
+    const m = 0.88 + Math.random() * 0.24; // per-speck brightness noise
+    const rr = Math.min(255, Math.max(0, Math.round(c[0] * m)));
+    const gg = Math.min(255, Math.max(0, Math.round(c[1] * m)));
+    const bb = Math.min(255, Math.max(0, Math.round(c[2] * m)));
+    return `rgb(${rr},${gg},${bb})`;
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+  }
+
+  // ---- Sample dense fill points from actual rendered text (with fuzzy-edge speckles) ----
+  function samplePointsFromText(word, count) {
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const octx = off.getContext('2d');
+    octx.clearRect(0, 0, W, H);
+    octx.fillStyle = '#fff';
+    const fontSize = Math.min(W, H) * 0.16;
+    octx.font = `400 ${fontSize}px 'Poppins', 'Arial Black', Arial, sans-serif`;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText(word, W / 2, H / 2);
+    const img = octx.getImageData(0, 0, W, H).data;
+    const interior = [];
+    const edge = [];
+    const step = 2;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        const idx = (y * W + x) * 4;
+        if (img[idx + 3] > 128) {
+          // detect if near a boundary (cheap 4-neighbor check every few px to save cost)
+          if ((x % 3 === 0) && (y % 3 === 0)) {
+            const li = (y * W + Math.max(0, x - 3)) * 4;
+            const ri = (y * W + Math.min(W - 1, x + 3)) * 4;
+            const ti = (Math.max(0, y - 3) * W + x) * 4;
+            const bi = (Math.min(H - 1, y + 3) * W + x) * 4;
+            if (img[li + 3] < 100 || img[ri + 3] < 100 || img[ti + 3] < 100 || img[bi + 3] < 100) {
+              edge.push({ x, y });
+              continue;
+            }
+          }
+          interior.push({ x, y });
+        }
+      }
+    }
+    shuffleArray(interior);
+    shuffleArray(edge);
+    const result = [];
+    const edgeFraction = 0.16; // portion of particles allowed to scatter fuzzily beyond the edge
+    for (let i = 0; i < count; i++) {
+      const useEdge = Math.random() < edgeFraction && edge.length > 0;
+      const src = useEdge ? edge[i % edge.length] : (interior.length ? interior[i % interior.length] : { x: W / 2, y: H / 2 });
+      let jx = (Math.random() - 0.5) * 1.6;
+      let jy = (Math.random() - 0.5) * 1.6;
+      if (useEdge) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 5.5;
+        jx += Math.cos(ang) * dist;
+        jy += Math.sin(ang) * dist;
+      }
+      result.push({ x: src.x + jx, y: src.y + jy });
+    }
+    return result;
+  }
+
+  // ---- Mathematically filled, symmetrical heart with fuzzy-edge speckles ----
+  function sampleHeartPoints(count) {
+    const scale = Math.min(W, H) * 0.30;
+    const cx = W / 2, cy = H / 2 + scale * 0.06;
+    const interior = [];
+    let attempts = 0;
+    const targetPool = Math.max(count * 2, 6000);
+    while (interior.length < targetPool && attempts < targetPool * 50) {
+      attempts++;
+      const x = Math.random() * 3.2 - 1.6;
+      const y = Math.random() * 3.2 - 1.6;
+      const f = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
+      if (f <= 0) interior.push({ x, y, edge: f > -0.045 });
+    }
+    const core = [];
+    const edge = [];
+    for (const p of interior) {
+      (p.edge ? edge : core).push({ x: cx + p.x * scale, y: cy - p.y * scale });
+    }
+    shuffleArray(core);
+    shuffleArray(edge);
+    const result = [];
+    const edgeFraction = 0.14;
+    for (let i = 0; i < count; i++) {
+      const useEdge = Math.random() < edgeFraction && edge.length > 0;
+      const src = useEdge ? edge[i % edge.length] : (core.length ? core[i % core.length] : { x: cx, y: cy });
+      let jx = (Math.random() - 0.5) * 1.4;
+      let jy = (Math.random() - 0.5) * 1.4;
+      if (useEdge) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 4.5;
+        jx += Math.cos(ang) * dist;
+        jy += Math.sin(ang) * dist;
+      }
+      result.push({ x: src.x + jx, y: src.y + jy });
+    }
+    return result;
+  }
+
+  function sampleScatterPoints(count) {
+    const pts = [];
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * 0.55;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.5) * R;
+      pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+    }
+    return pts;
+  }
+
+  function computeParticleCount() {
+    // A few thousand particles are enough visually and far smoother on phones.
+    if (W < 480) return 1500;
+    if (Math.max(W, H) > 1400) return 2600;
+    return 2100;
+  }
+
+  let particleCount, particles = [];
+  let textPoints = [], heartPoints = [], scatterPoints = [];
+
+  function initParticles() {
+    particleCount = computeParticleCount();
+    textPoints = samplePointsFromText('ABIDA', particleCount);
+    heartPoints = sampleHeartPoints(particleCount);
+    scatterPoints = sampleScatterPoints(particleCount);
+    particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      const s = scatterPoints[i];
+      particles.push({
+        x: s.x, y: s.y,
+        startX: s.x, startY: s.y,
+        endX: s.x, endY: s.y,
+        settledX: s.x, settledY: s.y,
+        size: 0.9 + Math.random() * 1.5,
+        color: pickColor(),
+        alphaBase: 0.75 + Math.random() * 0.25,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.5 + Math.random() * 1.0,
+        delay: Math.random() * 0.4,
+        arcAmt: (Math.random() - 0.5) * 2 * (Math.min(W, H) * 0.07),
+        jitterAmp: 0.6 + Math.random() * 1.1,
+        jitterPhaseX: Math.random() * Math.PI * 2,
+        jitterPhaseY: Math.random() * Math.PI * 2,
+        jitterSpeedX: 0.4 + Math.random() * 0.6,
+        jitterSpeedY: 0.4 + Math.random() * 0.6
+      });
+    }
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function getShapePoints(name) {
+    if (name === 'text') return textPoints;
+    if (name === 'heart') return heartPoints;
+    return scatterPoints;
+  }
+
+  const steps = [
+    { type: 'morph', to: 'text', duration: 2800 },
+    { type: 'hold', shape: 'text', duration: 2000 },
+    { type: 'morph', to: 'heart', duration: 2400 },
+    { type: 'hold', shape: 'heart', duration: 2000 },
+    { type: 'morph', to: 'text', duration: 2400 },
+    { type: 'hold', shape: 'text', duration: 2000 }
+  ];
+  const loopStart = 2;
+  let stepIndex = 0;
+  let stepStart = 0;
+
+  function beginStep(idx, now) {
+    stepIndex = idx;
+    stepStart = now;
+    const step = steps[stepIndex];
+    if (step.type === 'morph') {
+      const toPts = getShapePoints(step.to);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.startX = p.settledX;
+        p.startY = p.settledY;
+        p.endX = toPts[i].x;
+        p.endY = toPts[i].y;
+        const dx = p.endX - p.startX, dy = p.endY - p.startY;
+        const len = Math.hypot(dx, dy) || 1;
+        p.normalX = -dy / len;
+        p.normalY = dx / len;
+      }
+    } else {
+      const pts = getShapePoints(step.shape);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].settledX = pts[i].x;
+        particles[i].settledY = pts[i].y;
+      }
+    }
+  }
+
+  let lastFrameTime = 0;
+  const FRAME_INTERVAL = 1000 / 30; // stable, battery-friendly animation
+
+  function animate(now) {
+    if (document.hidden) {
+      requestAnimationFrame(animate);
+      return;
+    }
+    if (now - lastFrameTime < FRAME_INTERVAL) {
+      requestAnimationFrame(animate);
+      return;
+    }
+    lastFrameTime = now;
+    if (!stepStart) beginStep(0, now);
+    const step = steps[stepIndex];
+    const elapsed = now - stepStart;
+    const progress = Math.min(1, elapsed / step.duration);
+    const t = now / 1000;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      let bx, by;
+      if (step.type === 'morph') {
+        let pp = (progress - p.delay) / (1 - p.delay);
+        pp = Math.max(0, Math.min(1, pp));
+        const e = easeInOutCubic(pp);
+        bx = p.startX + (p.endX - p.startX) * e;
+        by = p.startY + (p.endY - p.startY) * e;
+        const arc = Math.sin(pp * Math.PI) * p.arcAmt;
+        bx += p.normalX * arc;
+        by += p.normalY * arc;
+        if (pp >= 1) { p.settledX = p.endX; p.settledY = p.endY; }
+      } else {
+        bx = p.settledX;
+        by = p.settledY;
+      }
+      const jx = Math.sin(t * p.jitterSpeedX + p.jitterPhaseX) * p.jitterAmp;
+      const jy = Math.cos(t * p.jitterSpeedY + p.jitterPhaseY) * p.jitterAmp;
+      p.x = bx + jx;
+      p.y = by + jy;
+
+      const twinkle = 0.82 + 0.18 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
+      ctx.globalAlpha = p.alphaBase * twinkle;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+    }
+    ctx.globalAlpha = 1;
+    
+    if (progress >= 1) {
+      let nextIdx = stepIndex + 1;
+      if (nextIdx >= steps.length) nextIdx = loopStart;
+      beginStep(nextIdx, now);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    resizeCanvas();
+    initParticles();
+    stepStart = 0;
+    requestAnimationFrame(animate);
+  }
+
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      if (!started) return;
+      const oldW = W, oldH = H;
+      resizeCanvas();
+      const rx = W / oldW, ry = H / oldH;
+      textPoints = samplePointsFromText('ABIDA', particleCount);
+      heartPoints = sampleHeartPoints(particleCount);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x *= rx; p.y *= ry;
+        p.settledX *= rx; p.settledY *= ry;
+        p.startX *= rx; p.startY *= ry;
+        p.endX *= rx; p.endY *= ry;
+      }
+    }, 200);
+  });
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load("900 100px 'Archivo Black'")
+      .then(() => document.fonts.ready)
+      .then(start)
+      .catch(start);
+    setTimeout(start, 900);
+  } else {
+    start();
+  }
+})();
+</script>
+
+<div class="action-bar">
+  <button class="pill" id="musicBtn">♫ Tap to Play</button>
+  <button class="pill" id="letterBtn">💌 Open Love Letter</button>
+  <button class="pill" id="videoBtn">🎬 Our Special Moments</button>
+</div>
+<audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+<div class="modal" id="letterModal" aria-hidden="true">
+  <div class="card">
+    <button class="close" data-close="letterModal" aria-label="Close">×</button>
+    <h2>For My Cutie Abida ❤️</h2>
+    <p><strong>Dear Cutie Adiba, ❤️🥹</strong></p>
+    <p><strong>Happy New Year, My Cutie! 🎆🤍</strong></p>
+    <p>2026 shalee er khub last part E Aisha JE tomk pabo Bhabi E nai.😌 Full year jmn E gese AMR 2026 er last part tah sheraa chilo ....🤭 Jeta AMR life er priceless part.🤍😌</p>
+    <span class="highlight">Thank you for entering my life, ABIDA.....🤍</span>
+    <p>"Onek thanda lage, tomar theke ektu gorom nite chai... 🫣🔥 Shudhu komboler ushnota na, tomar kacher ushnota chai!"</p>
+    <p>নতুন বছরের প্রথম ইচ্ছেটাও তুমি, আর বছরের শেষ ইচ্ছেটাও যেন তুমি-ই থাকো।</p>
+    <p>নতুন বছরে তোমার মুখের হাসি যেন কখনো ম্লান না হয়। তোমার প্রতিটা স্বপ্ন পূরণ হোক, প্রতিটা দিন সুন্দর কাটুক। আর মন খারাপের দিনগুলোতে আমি যেন তোমার হাসির কারণ হতে পারি।</p>
+    <p>Tomar rag, obhiman, dushtumi shobkichui amar priyo. তোমার সাথে ছোট ছোট ঝগড়া, মিষ্টি অভিমান আর হাজারটা দুষ্টুমি নিয়েই কাটাতে চাই আমার প্রতিটা নতুন বছর। 🫶</p>
+    <p>জানো, নতুন বছরে আমার খুব বেশি কিছু চাওয়ার নেই। শুধু চাই, তুমি এভাবেই আমার পাশে থেকো। বছর বদলাবে, ক্যালেন্ডার বদলাবে, কিন্তু তোমার প্রতি আমার এই ভালোবাসাটা যেন কখনো না বদলায়। ❤️</p>
+    <p>May this New Year bring us more love, more memories, more smiles and endless togetherness! 🥂💗</p>
+    <p>Only yours,<br>Forever yours,<br><strong>Jack 🖤</strong></p>
+  </div>
+</div>
+
+<div class="modal" id="videoModal" aria-hidden="true">
+  <div class="card video-card">
+    <button class="close" data-close="videoModal" aria-label="Close">×</button>
+    <div class="video-title">Our Special Moments ❤️</div>
+    <video id="ourVideo" controls playsinline preload="metadata">
+      <source src="our-moments.mp4" type="video/mp4">
+      Your browser does not support video playback.
+    </video>
+  </div>
+</div>
+
+<script>
+(function(){
+  const music=document.getElementById('bgMusic');
+  const musicBtn=document.getElementById('musicBtn');
+  musicBtn.addEventListener('click',async()=>{
+    if(music.paused){try{await music.play();musicBtn.textContent='♫ Music On';}catch(e){musicBtn.textContent='♫ Tap to Play';}}
+    else{music.pause();musicBtn.textContent='♫ Tap to Play';}
+  });
+  music.addEventListener('play',()=>musicBtn.textContent='♫ Music On');
+  music.addEventListener('pause',()=>musicBtn.textContent='♫ Tap to Play');
+
+  const letterModal=document.getElementById('letterModal');
+  const videoModal=document.getElementById('videoModal');
+  const ourVideo=document.getElementById('ourVideo');
+  document.getElementById('letterBtn').onclick=()=>letterModal.classList.add('open');
+  document.getElementById('videoBtn').onclick=()=>{videoModal.classList.add('open');};
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{
+    const m=document.getElementById(b.dataset.close);m.classList.remove('open');
+    if(m===videoModal){ourVideo.pause();ourVideo.currentTime=0;}
+  }));
+  [letterModal,videoModal].forEach(m=>m.addEventListener('click',e=>{
+    if(e.target===m){m.classList.remove('open');if(m===videoModal){ourVideo.pause();ourVideo.currentTime=0;}}
+  }));
+
+  // Every free tap/click on the page creates a floating glowing ABIDA name.
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button,.modal,video')) return;
+    const el=document.createElement('span');
+    el.className='tap-name';el.textContent='ABIDA ❤️';
+    el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),1700);
+  });
+})();
+</script>
+
+</body>
+</html>
