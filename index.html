@@ -48,6 +48,75 @@
     font-size: clamp(14px, 3.4vw, 20px);
     letter-spacing: .5px;
   }
+  .letter-button {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: max(2vh, 12px);
+    transform: translateX(-50%);
+    border: 1px solid rgba(255,190,215,.7);
+    border-radius: 999px;
+    padding: 11px 19px;
+    color: #fff;
+    background: rgba(111, 10, 49, .88);
+    box-shadow: 0 0 18px rgba(255,55,125,.45);
+    font: 600 15px Arial, sans-serif;
+    cursor: pointer;
+  }
+  .letter-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 22px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.78);
+    backdrop-filter: blur(5px);
+  }
+  .letter-overlay.open { display: flex; }
+  .letter-card {
+    width: min(100%, 440px);
+    max-height: 82vh;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 25px 22px;
+    border: 1px solid #e879a4;
+    border-radius: 22px;
+    color: #5b1732;
+    background: linear-gradient(145deg, #fff0f5, #ffe0eb);
+    box-shadow: 0 0 35px rgba(255,55,125,.35);
+    font: 16px/1.65 Georgia, serif;
+    white-space: pre-line;
+  }
+  .letter-card h2 {
+    margin: 0 0 12px;
+    text-align: center;
+    color: #a51c55;
+  }
+  .close-letter {
+    display: block;
+    margin: 18px auto 0;
+    border: 0;
+    border-radius: 20px;
+    padding: 9px 20px;
+    color: white;
+    background: #a51c55;
+    font-size: 15px;
+  }
+  .music-button {
+    position: fixed;
+    z-index: 6;
+    top: max(16px, env(safe-area-inset-top));
+    right: 14px;
+    border: 1px solid rgba(255,190,215,.65);
+    border-radius: 22px;
+    padding: 9px 13px;
+    color: white;
+    background: rgba(111,10,49,.82);
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
@@ -55,6 +124,30 @@
 <div class="greeting" aria-label="Happy New Year 2027 greeting for Abida">
   <span class="year">HAPPY NEW YEAR 2027 ✨</span>
   <span class="wish">Abida, may your year bloom with love, joy &amp; beautiful moments. ❤️</span>
+</div>
+
+<audio id="bgMusic" src="song.mp3" autoplay loop preload="auto"></audio>
+<button class="music-button" id="musicButton" type="button">♫ Play Music</button>
+
+<button class="letter-button" id="openLetter" type="button">💌 Open your surprise message</button>
+<div class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <div class="letter-card">
+    <h2 id="letterTitle">Dear Cutie Abida, ❤️</h2>
+    Jano, tomake gift dewar pichone kono special reason nei. Shudhu icche holo tomake ektu special feel koranor.
+
+    “Onek thanda lage, tomar theke ektu gorom nite chai... 🫣🔥 Shudhu komboler ushnota na, tomar kacher ushnota chai!” (Ektu lojja pacchi 🙈❤️)
+
+    Tomar rag, obhiman, dushtumi shobkichui amar priyo. Shudhu evabei amar pashe theko.
+
+    Gift-ta choto, kintu feelings-gulo onek boro! ❤️‍🔥
+
+    Only yours,
+
+    Forever yours,
+
+    Jack 🖤
+    <button class="close-letter" id="closeLetter" type="button">Close ❤️</button>
+  </div>
 </div>
 <script>
 (function () {
@@ -349,6 +442,38 @@
 
     requestAnimationFrame(animate);
   }
+
+  // Browsers may block autoplay with sound until the visitor taps once.
+  const bgMusic = document.getElementById('bgMusic');
+  const musicButton = document.getElementById('musicButton');
+  async function tryPlayMusic() {
+    try {
+      await bgMusic.play();
+      musicButton.textContent = '♫ Music On';
+    } catch (err) {
+      musicButton.textContent = '♫ Tap to Play';
+    }
+  }
+  musicButton.addEventListener('click', async () => {
+    if (bgMusic.paused) {
+      await tryPlayMusic();
+    } else {
+      bgMusic.pause();
+      musicButton.textContent = '♫ Play Music';
+    }
+  });
+  window.addEventListener('load', tryPlayMusic);
+
+  const letterOverlay = document.getElementById('letterOverlay');
+  document.getElementById('openLetter').addEventListener('click', () => {
+    letterOverlay.classList.add('open');
+  });
+  document.getElementById('closeLetter').addEventListener('click', () => {
+    letterOverlay.classList.remove('open');
+  });
+  letterOverlay.addEventListener('click', (event) => {
+    if (event.target === letterOverlay) letterOverlay.classList.remove('open');
+  });
 
   let started = false;
   function start() {
